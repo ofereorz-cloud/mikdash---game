@@ -2,23 +2,27 @@
 <html lang="he">
 <head>
 <meta charset="UTF-8">
-<title>משחק זיהוי – הר הבית</title>
+<title>משחק הר הבית – זיהוי מקומות וחפצים</title>
 <style>
 body {
     font-family: Arial, sans-serif;
     direction: rtl;
     text-align: center;
     background-color: #f4f4f4;
+    margin: 0;
+    padding: 0;
 }
+h1 { margin-top: 20px; }
 
 #container {
     position: relative;
     display: inline-block;
+    margin-top: 20px;
 }
 
 .area {
     position: absolute;
-    border: 2px solid rgba(0,0,255,0.4);
+    border: 2px solid rgba(0,0,255,0.3);
     cursor: pointer;
 }
 
@@ -33,21 +37,47 @@ body {
     border-radius: 8px;
     display: none;
 }
+
+#draggableItems {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.draggable {
+    width: 60px;
+    cursor: grab;
+}
+
+.droppable {
+    position: absolute;
+    border: 2px dashed rgba(255,0,0,0.5);
+    border-radius: 5px;
+}
+
+#feedback {
+    margin-top: 15px;
+    font-weight: bold;
+}
 </style>
 </head>
 
 <body>
-
-<h2>זהה את המקום בהר הבית</h2>
+<h1>משחק הר הבית – זיהוי מקומות וחפצים</h1>
 
 <div id="container">
-    <img src="har_habayit.png" width="600">
+    <img src="har_habayit.png" width="600" id="map">
 
-    <!-- עזרת נשים -->
-    <div class="area" 
-         style="top:260px; left:180px; width:240px; height:140px;"
-         onclick="askQuestion('עזרת נשים')">
-    </div>
+    <!-- אזורים לחיצה -->
+    <div class="area" style="top:260px; left:180px; width:240px; height:140px;" onclick="askQuestion('עזרת נשים')"></div>
+    <div class="area" style="top:180px; left:180px; width:240px; height:80px;" onclick="askQuestion('עזרת ישראל')"></div>
+    <div class="area" style="top:100px; left:220px; width:160px; height:80px;" onclick="askQuestion('עזרת כהנים')"></div>
+    <div class="area" style="top:40px; left:250px; width:100px; height:60px;" onclick="askQuestion('ההיכל')"></div>
+
+    <!-- אזורים גרירה -->
+    <div id="altar" class="droppable" style="top:300px; left:280px; width:60px; height:60px;"></div>
+    <div id="menorah" class="droppable" style="top:120px; left:260px; width:50px; height:50px;"></div>
 </div>
 
 <div id="questionBox">
@@ -58,23 +88,69 @@ body {
     <button onclick="checkAnswer('ההיכל')">ההיכל</button>
 </div>
 
+<div id="draggableItems">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/3/34/Golden_menorah_icon.png" id="itemMenorah" class="draggable" draggable="true">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Altar_icon.png" id="itemAltar" class="draggable" draggable="true">
+</div>
+
+<div id="feedback"></div>
+
 <script>
 let correctAnswer = "";
 
 function askQuestion(answer) {
     correctAnswer = answer;
-    document.getElementById("questionText").innerText =
-        "מה שמו של האזור שלחצת עליו?";
+    document.getElementById("questionText").innerText = "מה שמו של האזור שלחצת עליו?";
     document.getElementById("questionBox").style.display = "block";
 }
 
 function checkAnswer(answer) {
+    const feedback = document.getElementById("feedback");
     if (answer === correctAnswer) {
-        alert("נכון מאוד!");
+        feedback.innerText = "נכון מאוד!";
+        feedback.style.color = "green";
     } else {
-        alert("לא נכון, נסה שוב");
+        feedback.innerText = "לא נכון, נסה שוב";
+        feedback.style.color = "red";
     }
 }
+
+// גרירה
+const draggables = document.querySelectorAll('.draggable');
+const droppables = document.querySelectorAll('.droppable');
+
+draggables.forEach(draggable => {
+    draggable.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text', e.target.id);
+    });
+});
+
+droppables.forEach(droppable => {
+    droppable.addEventListener('dragover', (e) => {
+        e.preventDefault();
+    });
+    droppable.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text');
+        const item = document.getElementById(id);
+        const correctMap = {
+            "itemMenorah": "menorah",
+            "itemAltar": "altar"
+        };
+        const feedback = document.getElementById("feedback");
+        if(correctMap[id] === droppable.id){
+            droppable.appendChild(item);
+            item.style.position = "relative";
+            item.style.left = "0px";
+            item.style.top = "0px";
+            feedback.innerText = "נכון, החפץ במקומו!";
+            feedback.style.color = "green";
+        } else {
+            feedback.innerText = "לא נכון, נסה שוב";
+            feedback.style.color = "red";
+        }
+    });
+});
 </script>
 
 </body>
