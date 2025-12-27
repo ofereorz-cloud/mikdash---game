@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<title>משחק זיהוי – הר הבית</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    direction: rtl;
+    text-align: center;
+    background-color: #f4f4f4;
+}
+
+#container {
+    position: relative;
+    display: inline-block;
+}
+
+.area {
+    position: absolute;
+    border: 2px solid rgba(0,0,255,0.4);
+    cursor: pointer;
+}
+
+.area:hover {
+    background-color: rgba(0,0,255,0.2);
+}
+
+#questionBox {
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h2>זהה את המקום בהר הבית</h2>
+
+<div id="container">
+    <img src="har_habayit.png" width="600">
+
+    <!-- עזרת נשים -->
+    <div class="area" 
+         style="top:260px; left:180px; width:240px; height:140px;"
+         onclick="askQuestion('עזרת נשים')">
+    </div>
+</div>
+
+<div id="questionBox">
+    <p id="questionText"></p>
+    <button onclick="checkAnswer('עזרת נשים')">עזרת נשים</button>
+    <button onclick="checkAnswer('עזרת כהנים')">עזרת כהנים</button>
+    <button onclick="checkAnswer('עזרת ישראל')">עזרת ישראל</button>
+    <button onclick="checkAnswer('ההיכל')">ההיכל</button>
+</div>
+
+<script>
+let correctAnswer = "";
+
+function askQuestion(answer) {
+    correctAnswer = answer;
+    document.getElementById("questionText").innerText =
+        "מה שמו של האזור שלחצת עליו?";
+    document.getElementById("questionBox").style.display = "block";
+}
+
+function checkAnswer(answer) {
+    if (answer === correctAnswer) {
+        alert("נכון מאוד!");
+    } else {
+        alert("לא נכון, נסה שוב");
+    }
+}
+</script>
+
+</body>
+</html>
